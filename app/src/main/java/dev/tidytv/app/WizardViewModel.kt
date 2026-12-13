@@ -1593,6 +1593,10 @@ class WizardViewModel(
             "Another copy of this home screen is already on your TV. Replace it with TidyTV's?", worried = false, action = HomeAction.REPLACE_COPY,
         )
         is HandoverOutcome.InstallBlocked -> HomeState.Problem("This TV doesn't allow extra home screens. The clean-up still worked.", worried = false)
+        is HandoverOutcome.NoSpace -> HomeState.Problem(
+            "This TV is out of storage, so the home screen couldn't be installed. The clean-up still worked. Open Free up space or remove an app you don't use on the TV, then try again.",
+            worried = false, action = HomeAction.RETRY,
+        )
         is HandoverOutcome.InstallFailed -> HomeState.Problem("The home screen didn't install, so nothing about Home changed.", worried = false, action = HomeAction.RETRY)
         is HandoverOutcome.StartFailed -> HomeState.Problem("The new home screen didn't open, so TidyTV left your old one on.", worried = false, action = HomeAction.RETRY)
         is HandoverOutcome.SetupWraithTookHome -> HomeState.Problem(

@@ -14,6 +14,8 @@ sealed interface HandoverOutcome {
     /** This TV refuses sideloaded launchers (some China-market sets). Clean-up still works. */
     data class InstallBlocked(val output: String) : HandoverOutcome
     data class InstallFailed(val output: String) : HandoverOutcome
+    /** The TV has no room for the home screen even after its caches were cleared. Nothing was changed. */
+    data class NoSpace(val output: String) : HandoverOutcome
     data class StartFailed(val output: String) : HandoverOutcome
     /**
      * Google TV's setup app also claims Home and would grab it once the stock launcher is off, but turning it
@@ -152,6 +154,8 @@ class LauncherHandover(
         log.append(ActionRecord(clock(), Op.INSTALL, ourPkg, Phase.FAILED, detail = install.take(300)))
         lastInstallFailure = when {
             install.contains("UPDATE_INCOMPATIBLE") -> HandoverOutcome.SignatureConflict
+            install.contains("INSUFFICIENT_STORAGE") || install.contains("not enough space", ignoreCase = true) ->
+                HandoverOutcome.NoSpace(install.trim())
             install.contains("VERIFICATION_FAILURE") || install.contains("INSTALL_FAILED_ABORTED") ->
                 HandoverOutcome.InstallBlocked(install.trim())
             else -> HandoverOutcome.InstallFailed(install.trim())

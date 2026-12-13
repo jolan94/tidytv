@@ -101,6 +101,7 @@ fun HubScreen(
             }
         }
         val actions = dev.tidytv.app.ui.LocalAppActions.current
+        MoreFromWinkle(actions.openUrl)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             TextLink("Rate TidyTV", { actions.rate() }, color = Tidy.Muted, small = true)
         }
@@ -132,3 +133,40 @@ private fun RowScope.HubTile(item: HubItem) {
 }
 
 private fun gbOrMb(mb: Int) = if (mb >= 1024) String.format(java.util.Locale.US, "%.1f GB", mb / 1024.0) else "$mb MB"
+
+private class PromoApp(val id: String, val name: String, val line: String, val icon: Int)
+
+private val promoApps = listOf(
+    PromoApp("com.appfactory.thumbnail", "Thumbnail Maker AI", "YouTube thumbnails in minutes", dev.tidytv.app.R.drawable.promo_thumbnail),
+    PromoApp("com.appfactory.incomeflow", "IncomeFlow", "Track your income and goals", dev.tidytv.app.R.drawable.promo_incomeflow),
+)
+
+/** A quiet "More from Winkle Studios" card at the bottom of My TV. Plain Play Store links; nothing is sent from the app. */
+@Composable
+private fun MoreFromWinkle(openUrl: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("More from Winkle Studios", style = MaterialTheme.typography.labelLarge, color = Tidy.Muted)
+        promoApps.forEach { app ->
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Tidy.Card)
+                    .semantics { contentDescription = "${app.name}, ${app.line}. Opens Google Play" }
+                    .clickable(role = Role.Button) {
+                        openUrl("https://play.google.com/store/apps/details?id=${app.id}&referrer=utm_source%3Dtidytv%26utm_medium%3Dhub")
+                    }
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                androidx.compose.foundation.Image(
+                    androidx.compose.ui.res.painterResource(app.icon), null,
+                    Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)),
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(app.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Tidy.Ink)
+                    Text(app.line, style = MaterialTheme.typography.bodyMedium, color = Tidy.Muted)
+                }
+                Text("Get", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Tidy.Blue)
+            }
+        }
+    }
+}

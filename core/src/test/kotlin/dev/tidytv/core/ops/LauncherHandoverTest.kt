@@ -123,8 +123,20 @@ class LauncherHandoverTest {
         assertEquals(launcherx, tv.home())
     }
 
-    @Test fun otherInstallFailureLeavesTvUntouched() = runTest {
+    @Test fun outOfStorageIsReportedAsNoSpaceAndLeavesTvUntouched() = runTest {
         val tv = FakeTv.googleTv().apply { installAnswer = "Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]" }
+        val out = handover(tv).run(apk, emptyList(), sdk = 30)
+        assertTrue(out is HandoverOutcome.NoSpace)
+        assertTrue(tv.disabled.isEmpty())
+    }
+
+    @Test fun requestedInternalOnlyIsAlsoNoSpace() = runTest {
+        val tv = FakeTv.googleTv().apply { installAnswer = "java.io.IOException: Requested internal only, but not enough space" }
+        assertTrue(handover(tv).run(apk, emptyList(), sdk = 30) is HandoverOutcome.NoSpace)
+    }
+
+    @Test fun otherInstallFailureLeavesTvUntouched() = runTest {
+        val tv = FakeTv.googleTv().apply { installAnswer = "Failure [INSTALL_FAILED_DEXOPT]" }
         val out = handover(tv).run(apk, emptyList(), sdk = 30)
         assertTrue(out is HandoverOutcome.InstallFailed)
         assertTrue(tv.disabled.isEmpty())

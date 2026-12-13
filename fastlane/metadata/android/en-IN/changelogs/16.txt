@@ -1,0 +1,5 @@
+What's new in 0.13.0
+• 548 TV lists, with 67 newer tested TVs from Sony, TCL, Philips, Xiaomi and more.
+• Latest Apple TV style home screen (3.7): the Input key opens your TV's source switcher, and Home no longer waits on a USB drive.
+• If your TV is out of storage, TidyTV now says so and tells you how to free space instead of failing quietly.
+• New: More from Winkle Studios on the My TV screen.
